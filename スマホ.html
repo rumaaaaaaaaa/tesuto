@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爆速スマホ診断</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f2f5; padding: 20px; }
+        .card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        h1 { color: #333; }
+        #gauge-container { width: 100%; background: #eee; border-radius: 10px; height: 20px; margin: 20px 0; overflow: hidden; display: none; }
+        #gauge { width: 0%; height: 100%; background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%); transition: width 0.3s; }
+        .btn { background: #007bff; color: white; border: none; padding: 15px 30px; border-radius: 30px; font-size: 18px; cursor: pointer; font-weight: bold; }
+        .btn:disabled { background: #ccc; }
+        #result { font-size: 48px; font-weight: bold; color: #ff4757; margin-top: 20px; display: none; }
+        #status { color: #666; margin-top: 10px; }
+        canvas { display: none; border-radius: 10px; margin-top: 10px; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>📱 スマホ診断</h1>
+    <p>あなたのスマホのパワーを計測します</p>
+    
+    <button class="btn" id="startBtn" onclick="startBenchmark()">計測スタート！</button>
+
+    <div id="gauge-container">
+        <div id="gauge"></div>
+    </div>
+    <p id="status"></p>
+    
+    <canvas id="benchCanvas" width="300" height="150"></canvas>
+
+    <div id="result-area">
+        <div id="result">0</div>
+        <p id="result-msg"></p>
+    </div>
+</div>
+
+<script>
+async function startBenchmark() {
+    const btn = document.getElementById('startBtn');
+    const gauge = document.getElementById('gauge');
+    const gaugeContainer = document.getElementById('gauge-container');
+    const status = document.getElementById('status');
+    const result = document.getElementById('result');
+    const canvas = document.getElementById('benchCanvas');
+
+    // リセットと準備
+    btn.disabled = true;
+    gaugeContainer.style.display = 'block';
+    canvas.style.display = 'block';
+    result.style.display = 'none';
+    
+    // 1. CPUテスト（重い計算）
+    status.innerText = "CPUの計算能力を計測中...";
+    let score = 0;
+    const startTime = performance.now();
+    
+    for(let i = 0; i < 5; i++) {
+        // 擬似的な重い処理
+        for(let j = 0; j < 10000000; j++) { Math.sqrt(j); }
+        gauge.style.width = (i + 1) * 10 + "%";
+        await new Promise(r => setTimeout(r, 100)); // 画面更新用
+    }
+
+    // 2. グラフィックテスト（描画負荷）
+    status.innerText = "グラフィック性能を計測中...";
+    const ctx = canvas.getContext('2d');
+    for(let i = 0; i < 50; i++) {
+        ctx.fillStyle = `hsl(${Math.random()*360}, 70%, 50%)`;
+        ctx.fillRect(Math.random()*300, Math.random()*150, 50, 50);
+        gauge.style.width = (50 + i) + "%";
+        await new Promise(r => setTimeout(r, 20));
+    }
+
+    // スコア計算（処理時間をもとに適当な点数に変換）
+    const endTime = performance.now();
+    const duration = endTime - startTime;
+    const finalScore = Math.floor(100000 / (duration / 10));
+
+    // 結果表示
+    status.innerText = "計測完了！";
+    gaugeContainer.style.display = 'none';
+    canvas.style.display = 'none';
+    result.innerText = finalScore + " 点";
+    result.style.display = 'block';
+    btn.disabled = false;
+    btn.innerText = "もう一度計測する";
+}
+</script>
+
+</body>
+</html>
